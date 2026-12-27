@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Currency Scale Calculator 2</title>
+<style>
+:root{--bg:#f5f4f0;--card:#fff;--tint:#fbfaf8;--ink:#151a23;--muted:#667085;--line:#e0e4ec;--accent:#2f5fb3;--accent-bg:#eef3fc;--accent-line:#b8c9ea;--good:#13795b;--good-bg:#eef8f4;--warn:#9c6615;--warn-bg:#fbf5e8;--bad:#c0291d;--shadow:0 8px 24px rgba(21,26,35,.06)}
+[data-mode=dark]{--bg:#0f141d;--card:#161d2b;--tint:#1b2435;--ink:#eef2f7;--muted:#9aa6b8;--line:#2a364d;--accent:#7aa6f8;--accent-bg:#1c2b47;--accent-line:#3b588c;--good:#3ec49a;--good-bg:#142e27;--warn:#e2b35c;--warn-bg:#2d2414;--bad:#ff7a6e;--shadow:0 10px 28px rgba(0,0,0,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 14px 40px}
+.wrap{max-width:1060px;margin:0 auto;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:24px;letter-spacing:-.02em}
+h2{font-size:15px}
+.muted{color:var(--muted);font-size:12.5px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 5px}
+input,select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--tint);color:var(--ink);padding:9px 12px;font:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#amount{font-size:26px;font-weight:750;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+button{border:1px solid var(--line);background:var(--tint);color:var(--ink);border-radius:10px;padding:8px 12px;font:600 12.5px/1.2 system-ui,sans-serif;cursor:pointer}
+button:hover{border-color:var(--accent-line);background:var(--accent-bg)}
+#swap{min-height:44px;font-size:18px;width:46px;padding:0}
+.pair{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr)}
+.under{align-items:stretch;margin-top:8px}
+.under .box{font-size:12.5px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.split b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}
+.split span{color:var(--ink)}
+.split span::first-letter{text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.hero{background:var(--accent-bg);border-color:var(--accent-line);display:flex;flex-direction:column;gap:10px}
+.big{font-size:clamp(30px,4.5vw,42px);font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.15}
+.short{font-size:19px;font-weight:750;color:var(--good)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.box b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.box span.t::first-letter{text-transform:uppercase}
+.cheque{background:var(--warn-bg);border-color:transparent}
+.badge{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--good-bg);color:var(--good)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.err{color:var(--bad);font-size:12.5px;min-height:18px;margin-top:4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+td.n{text-align:right;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.n{text-align:right}
+tr.pick{cursor:pointer}
+tr.pick:hover{background:var(--accent-bg)}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:var(--bg);border-radius:999px;padding:9px 16px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+/* Stronger light theme */
+[data-mode=light]{--bg:#dfe5f0;--card:#fff;--tint:#f4f6fb;--ink:#0b1220;--muted:#414b63;--line:#b9c3d8;--accent:#1d4ed8;--accent-bg:#dbe7ff;--accent-line:#7b9cf0;--good:#046c4e;--good-bg:#d5f2e6;--warn:#8a5300;--warn-bg:#ffedc2;--shadow:0 6px 20px rgba(20,35,70,.14)}
+[data-mode=light] input,[data-mode=light] select{background:#fff;border:1.5px solid #9aa8c4}
+[data-mode=light] button{background:#fff;border-color:#9aa8c4}
+[data-mode=light] button:hover{background:var(--accent-bg);border-color:var(--accent)}
+[data-mode=light] th{background:#eef2fa}
+/* Header banner */
+.banner{background:linear-gradient(120deg,#12296b,#2458d6 60%,#0f8a7a);border:0;padding:22px}
+.banner h1{color:#fff;font-size:30px}
+.banner .muted{color:#e3ebff;font-size:14px}
+.banner button,[data-mode=light] .banner button{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55);color:#fff}
+/* Result panel and its wording boxes */
+.hero{border:2px solid var(--accent)}
+.hero .big{color:var(--accent)}
+.hero .box{border-left:5px solid var(--accent);font-size:14.5px;font-weight:600}
+.hero .box.cheque{border-left-color:var(--warn)}
+.hero .box b i{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:var(--accent);color:var(--card);font-style:normal;margin-right:7px;letter-spacing:0}
+.hero .box.cheque b i{background:var(--warn)}
+/* Words under From and To */
+.under .box{background:var(--accent-bg);border:1.5px solid var(--accent-line);border-left:5px solid var(--accent);font-size:14px;font-weight:650}
+.under .box:last-child{background:var(--good-bg);border-color:var(--good)}
+.under{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.under .box{justify-content:flex-start}
+.under .box>div{min-width:0;width:100%}
+.under strong{display:block;font-size:21px;font-weight:850;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:2px 0 6px;padding-bottom:6px;border-bottom:1.5px solid var(--accent-line);color:var(--accent)}
+.under .box:last-child strong{color:var(--good);border-color:var(--good)}
+.under .t{display:block;font-weight:600;line-height:1.45}
+@media(max-width:480px){.under{grid-template-columns:1fr}}
+.hero .box{position:relative;display:block;padding:12px 14px}
+.hero .box button{position:absolute;top:9px;right:9px}
+.hero .box b{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:28px;padding-right:66px;margin-bottom:6px;font-size:11.5px}
+.hero .box b i{margin-right:3px;flex:none}
+.hero .box b em{font-style:normal;text-transform:none;letter-spacing:0;font-size:12px;border:1px solid var(--accent-line);background:var(--accent-bg);color:var(--ink);border-radius:999px;padding:1px 9px;margin-left:4px}
+.hero .box b em:empty{display:none}
+.hero .box .t{display:block;font-size:15.5px;line-height:1.75;font-weight:550}
+.hero .t mark{background:none;color:var(--accent);font-weight:850}
+.hero .cheque .t mark{color:var(--warn)}
+#others td{vertical-align:middle;padding:10px 8px}
+#others tr:nth-child(even){background:var(--tint)}
+#others tr.pick:hover{background:var(--accent-bg)}
+#others tr.sel{background:var(--accent-bg);box-shadow:inset 4px 0 0 var(--accent)}
+.cur{display:flex;align-items:center;gap:10px}
+.cur .code{flex:none;width:44px;text-align:center;font-size:11.5px;font-weight:850;letter-spacing:.04em;padding:5px 0;border-radius:8px;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-line)}
+.cur strong{display:block;font-size:13.5px;font-weight:650;line-height:1.3}
+.cur small{display:block;color:var(--muted);font-size:11.5px}
+.tag{margin-left:7px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+#others td.amt{font-size:16px;font-weight:850}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--good-bg);color:var(--good)}
+#others button{padding:6px 9px;font-size:11.5px}
+.two>.card:has(#others){grid-column:1/-1}
+.two:has(#others){grid-template-columns:1fr}
+.scales{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.scale-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.scale-col h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.scale-col.international h3{color:var(--good)}
+.tile{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;background:var(--tint)}
+.international .tile{border-left-color:var(--good)}
+.tile strong{display:block;font-size:13.5px}
+.tile small{display:block;color:var(--muted);font-size:11px}
+.tile b{font-size:19px;font-weight:850;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right;min-width:0}
+.tile.best{background:var(--accent-bg);border-color:var(--accent)}
+.international .tile.best{background:var(--good-bg);border-color:var(--good)}
+.tile.best b{font-size:24px}
+.tile.small b{color:var(--muted);font-weight:600;font-size:15px}
+.facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.facts span{font-size:12px;font-weight:650;padding:4px 10px;border-radius:999px;background:var(--warn-bg);color:var(--warn)}
+@media(max-width:560px){.scales{grid-template-columns:1fr}}
+/* Phone: each currency row becomes a small card, so nothing scrolls sideways */
+@media (max-width:600px){
+ table:has(#others),#others{display:block;width:100%;min-width:0}
+ table:has(#others) thead{display:none}
+ #others tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid #b8c4da}
+ #others td{display:block;border:0;padding:0 6px;text-align:left}
+ #others td:nth-child(-n+2){grid-column:1/-1}
+ #others td:nth-child(3){justify-self:start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card banner">
+    <div>
+      <h1>Currency Scale Calculator</h1>
+      <p class="muted">Lakh, crore, million: any currency to any currency, with words for cheques and documents</p>
+    </div>
+    <button id="theme" type="button">Theme</button>
+  </header>
+
+  <section class="two">
+    <div class="card">
+      <label for="amount">Amount (try 9L, 2.5cr, 50k, 1.2m)</label>
+      <input id="amount" inputmode="decimal" autocomplete="off" value="9L">
+      <div class="muted split" id="read"><div><b>Lakh / crore</b><span id="readIn"></span></div><div><b>Million / billion</b><span id="readWest"></span></div></div>
+      <div class="pair">
+        <div><label for="from">From</label><select id="from"></select></div>
+        <button id="swap" type="button" title="Swap (X)" aria-label="Swap currencies">⇄</button>
+        <div><label for="to">To</label><select id="to"></select></div>
+      </div>
+      <div class="under"><div class="box"><div><b>You have</b><strong id="fromNum"></strong><span class="t" id="fromWords"></span></div></div><div class="box"><div><b>You get</b><strong id="toNum"></strong><span class="t" id="toWords"></span></div></div></div>
+      <div class="pair" style="grid-template-columns:1.3fr 1fr">
+        <div><label for="rate" id="rateLabel">Rate</label><input id="rate" type="number" min="0" step="any"></div>
+        <div><label for="markup">Bank markup %</label><input id="markup" type="number" min="0" max="20" step="0.1" value="0"></div>
+      </div>
+      <div class="row" id="presets">
+        <button type="button" data-v="100000">1 L</button><button type="button" data-v="1000000">10 L</button>
+        <button type="button" data-v="10000000">1 Cr</button><button type="button" data-v="100000000">10 Cr</button>
+        <button type="button" data-v="1000000000">100 Cr</button>
+      </div>
+      <div class="err" id="err" role="alert"></div>
+      <div class="row">
+        <button id="live" type="button">↻ Update live rates</button>
+        <button id="save" type="button">Save (S)</button>
+        <button id="copy" type="button">Copy result (C)</button>
+      </div>
+    </div>
+
+    <div class="card hero">
+      <div class="head"><span class="muted" id="title"></span><span class="badge warn" id="status">Sample rates</span></div>
+      <div><div class="big" id="hero">—</div><div class="short" id="short"></div><div class="muted" id="rateLine"></div><div class="muted" id="cost"></div></div>
+      <div class="box"><div><b><i>1</i>International words<em id="tagWest"></em></b><span class="t" id="wWest"></span></div><button type="button" data-copy="wWest">Copy</button></div>
+      <div class="box"><div><b><i>2</i>Indian words<em id="tagIn"></em></b><span class="t" id="wIn"></span></div><button type="button" data-copy="wIn">Copy</button></div>
+      <div class="box cheque"><div><b><i>3</i>Cheque / document wording</b><span class="t" id="cheque"></span></div><button type="button" data-copy="cheque">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="card">
+      <div class="head"><h2>Same money in other currencies</h2><span class="muted">click a row to convert to it</span></div>
+      <div class="scroll"><table><thead><tr><th>Currency</th><th class="n">Amount</th><th class="n">In short</th><th></th></tr></thead><tbody id="others"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Indian and international scale</h2><span class="muted" id="scaleNote"></span></div>
+      <div id="scale" class="scales"></div>
+      <div class="facts"><span>1 million = 10 lakh</span><span>10 million = 1 crore</span><span>1 billion = 100 crore</span><span>1 trillion = 1 lakh crore</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Saved history</h2><div><button id="csv" type="button">Export CSV</button> <button id="clear" type="button">Clear all</button></div></div>
+    <div class="scroll"><table><tbody id="history"></tbody></table></div>
+  </section>
+  <p class="muted">Rates come from open.er-api.com (daily). Banks and cards charge differently, so confirm the rate before you pay.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/*PURE*/
+const C = {
+  INR:{sym:'₹',inr:1,name:'Indian rupee',one:'rupee',many:'rupees',sub:'paise',sub1:'paisa',cheque:'Rupees'},
+  USD:{sym:'$',inr:84,name:'US dollar',one:'US dollar',many:'US dollars',sub:'cents',sub1:'cent',cheque:'US Dollars'},
+  GBP:{sym:'£',inr:107,name:'British pound',one:'pound sterling',many:'pounds sterling',sub:'pence',sub1:'penny',cheque:'Pounds Sterling'},
+  EUR:{sym:'€',inr:88,name:'Euro',one:'euro',many:'euros',sub:'cents',sub1:'cent',cheque:'Euros'},
+  AED:{sym:'AED ',inr:22.9,name:'UAE dirham',one:'UAE dirham',many:'UAE dirhams',sub:'fils',sub1:'fils',cheque:'UAE Dirhams'},
+  SAR:{sym:'SAR ',inr:22.4,name:'Saudi riyal',one:'Saudi riyal',many:'Saudi riyals',sub:'halalas',sub1:'halala',cheque:'Saudi Riyals'},
+  CAD:{sym:'C$',inr:60,name:'Canadian dollar',one:'Canadian dollar',many:'Canadian dollars',sub:'cents',sub1:'cent',cheque:'Canadian Dollars'},
+  AUD:{sym:'A$',inr:54,name:'Australian dollar',one:'Australian dollar',many:'Australian dollars',sub:'cents',sub1:'cent',cheque:'Australian Dollars'},
+  SGD:{sym:'S$',inr:63,name:'Singapore dollar',one:'Singapore dollar',many:'Singapore dollars',sub:'cents',sub1:'cent',cheque:'Singapore Dollars'},
+  JPY:{sym:'¥',inr:0.56,name:'Japanese yen',one:'yen',many:'yen',sub:'',sub1:'',cheque:'Japanese Yen'},
+  CHF:{sym:'CHF ',inr:96,name:'Swiss franc',one:'Swiss franc',many:'Swiss francs',sub:'rappen',sub1:'rappen',cheque:'Swiss Francs'}
+};
+const ONES=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const SCALES={indian:[[1e7,'crore'],[1e5,'lakh'],[1e3,'thousand']],west:[[1e12,'trillion'],[1e9,'billion'],[1e6,'million'],[1e3,'thousand']]};
+function words(n,sys){
+  if(n===0)return 'zero';
+  for(const [d,name] of SCALES[sys]){
+    if(n>=d){const r=n%d;return words(Math.floor(n/d),sys)+' '+name+(r?' '+words(r,sys):'');}
+  }
+  let s=[];
+  if(n>=100){s.push(ONES[Math.floor(n/100)]+' hundred');n%=100;}
+  if(n>=20){s.push(TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:''));}else if(n)s.push(ONES[n]);
+  return s.join(' ');
+}
+// Round to whole cents first, so 0.999 becomes 1 and never "100 cents".
+function split(x,code){
+  if(!C[code].sub)return [Math.round(x),0];
+  const cents=Math.round(x*100);return [Math.floor(cents/100),cents%100];
+}
+function moneyWords(x,code,sys){
+  const m=C[code],[a,b]=split(x,code);
+  return words(a,sys)+' '+(a===1?m.one:m.many)+(b?' and '+words(b,sys)+' '+(b===1?m.sub1:m.sub):'');
+}
+function chequeWords(x,code){
+  const m=C[code],[a,b]=split(x,code),sys=code==='INR'?'indian':'west';
+  const cap=s=>s.replace(/(^|[ -])[a-z]/g,c=>c.toUpperCase());
+  return m.cheque+' '+cap(words(a,sys))+(b?' and '+cap(words(b,sys))+' '+cap(m.sub):'')+' Only';
+}
+const UNITS={'':1,k:1e3,thousand:1e3,l:1e5,lac:1e5,lacs:1e5,lakh:1e5,lakhs:1e5,cr:1e7,crore:1e7,crores:1e7,m:1e6,mn:1e6,million:1e6,b:1e9,bn:1e9,billion:1e9,t:1e12,trillion:1e12};
+function parseAmount(s){
+  const t=String(s).toLowerCase().replace(/[,'’\s₹$£€¥]/g,'');
+  const m=/^(\d+(?:\.\d*)?|\.\d+)([a-z]*)$/.exec(t);
+  if(!m||!(m[2] in UNITS))return NaN;
+  return Number(m[1])*UNITS[m[2]];
+}
+// Separators follow the currency: Indian 90,00,000 · Swiss 9’000’000 · others 9,000,000.
+function group(digits,code){
+  if(code==='INR')return digits.length<=3?digits:digits.slice(0,-3).replace(/\B(?=(\d{2})+$)/g,',')+','+digits.slice(-3);
+  return digits.replace(/\B(?=(\d{3})+$)/g,code==='CHF'?'’':',');
+}
+// Regroups what was typed and keeps shorthand (9L) and decimals. Anything else is left alone.
+function formatTyped(text,code){
+  const m=/^(\d*)(\.\d*)?\s*([a-z]*)$/i.exec(text.replace(/[,'’]/g,'').trim());
+  return m?group(m[1],code)+(m[2]||'')+m[3]:text;
+}
+function shortForm(x,code){
+  const list=code==='INR'?[[1e7,'Cr'],[1e5,'L'],[1e3,'K']]:[[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];
+  for(const [d,u] of list)if(x>=d)return C[code].sym+(x/d).toLocaleString('en-IN',{maximumFractionDigits:2})+' '+u;
+  return fmt(x,code);
+}
+function fmt(x,code){
+  const max=code==='JPY'?0:2,whole=max===0||Math.round(x*100)%100===0;
+  const out=x.toLocaleString(code==='INR'?'en-IN':'en-US',{minimumFractionDigits:whole?0:2,maximumFractionDigits:max});
+  return C[code].sym+(code==='CHF'?out.replace(/,/g,'’'):out);
+}
+/*END*/
+
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+
+let hist=load('csc2_history',[]);
+let cached=load('csc2_rates',null);   // {at, inr:{code:value}}
+let manual=null;                      // rate typed by the user, for the current pair only
+const inrOf=code=>cached?.inr?.[code]??C[code].inr;
+const marketRate=()=>inrOf($('from').value)/inrOf($('to').value);
+
+for(const id of ['from','to'])for(const [code,m] of Object.entries(C))$(id).add(new Option(code+' · '+m.name,code));
+const prefs=load('csc2_prefs',{from:'INR',to:'USD',amount:'9L',markup:0});
+$('from').value=C[prefs.from]?prefs.from:'INR';$('to').value=C[prefs.to]?prefs.to:'USD';
+$('amount').value=prefs.amount;$('markup').value=prefs.markup;
+
+function current(){
+  const amount=parseAmount($('amount').value),rate=manual??marketRate(),markup=Number($('markup').value);
+  if(!Number.isFinite(amount))return {error:'Enter a number such as 900000, 9L, 2.5cr or 1.2m.'};
+  if(!(rate>0))return {error:'The rate must be more than 0.'};
+  if(!(markup>=0&&markup<100))return {error:'Markup must be between 0 and 100.'};
+  const gross=amount*rate,result=gross*(1-markup/100);
+  if(amount>1e15||result>1e15)return {error:'That number is too large to convert accurately.'};
+  return {amount,rate,markup,gross,result,from:$('from').value,to:$('to').value};
+}
+
+// Reformat the amount box without making the cursor jump.
+function formatAmount(){
+  const box=$('amount'),old=box.value,next=formatTyped(old,$('from').value);
+  if(next===old)return;
+  const before=old.slice(0,box.selectionStart??old.length).replace(/[,'’\s]/g,'').length;
+  box.value=next;
+  if(document.activeElement!==box)return;
+  let pos=0,seen=0;
+  while(pos<next.length&&seen<before){if(!/[,'’]/.test(next[pos]))seen++;pos++;}
+  box.setSelectionRange(pos,pos);
+}
+
+function render(){
+  formatAmount();
+  const from=$('from').value,to=$('to').value;
+  $('rateLabel').textContent=`1 ${from} = ? ${to}`+(manual!==null?' (your rate)':'');
+  if(manual===null)$('rate').value=Number(marketRate().toPrecision(6));
+  if(cached){
+    const old=Date.now()-cached.at>36*3600e3;
+    $('status').textContent=(old?'Old rates · ':'Live · ')+new Date(cached.at).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+    $('status').className='badge'+(old?' warn':'');
+  }
+  if(manual!==null){$('status').textContent='Your rate';$('status').className='badge warn';}
+  const s=current();
+  $('err').textContent=s.error||'';
+  if(s.error){
+    for(const id of ['hero','short','cost','cheque','wIn','wWest','readIn','readWest','fromWords','toWords','fromNum','toNum','tagWest','tagIn','rateLine','title'])$(id).textContent=id==='hero'?'—':'';
+    for(const id of ['others','scale'])$(id).replaceChildren();
+    return;
+  }
+  keep('csc2_prefs',{from,to,amount:$('amount').value,markup:s.markup});
+  $('readIn').textContent=fmt(s.amount,from)+' · '+moneyWords(s.amount,from,'indian');
+  $('readWest').textContent=moneyWords(s.amount,from,'west');
+  $('fromWords').textContent=moneyWords(s.amount,from,from==='INR'?'indian':'west');
+  $('fromNum').textContent=fmt(s.amount,from);
+  $('toNum').textContent=fmt(s.result,to);
+  $('toWords').textContent=moneyWords(s.result,to,to==='INR'?'indian':'west');
+  $('title').textContent=`${shortForm(s.amount,from)} in ${C[to].name}`;
+  $('hero').textContent=fmt(s.result,to);
+  $('short').textContent=shortForm(s.result,to);
+  $('cost').textContent=s.markup?`Markup costs ${fmt(s.gross-s.result,to)}`:'';
+  setWords('cheque',chequeWords(s.result,to));
+  setWords('wIn',moneyWords(s.result,to,'indian'));
+  setWords('wWest',moneyWords(s.result,to,'west'));
+  $('tagIn').textContent=scaleTag(s.result,to,[[1e7,'crore'],[1e5,'lakh']]);
+  $('tagWest').textContent=scaleTag(s.result,to,[[1e12,'trillion'],[1e9,'billion'],[1e6,'million']]);
+  $('rateLine').textContent=`1 ${from} = ${C[to].sym}${Number(s.rate.toPrecision(6))}`;
+
+  const inr=s.amount*inrOf(from);
+  $('others').replaceChildren(...Object.keys(C).filter(c=>c!==from).map(code=>{
+    const picked=code===to,v=picked?s.result:inr/inrOf(code),tr=el('tr',undefined,picked?'pick sel':'pick');
+    tr.tabIndex=0;
+    const name=el('td'),wrap=el('div',undefined,'cur'),info=el('div');
+    const title=el('strong',C[code].name);
+    if(picked)title.append(el('span','Selected','tag'));
+    const rate=picked?s.rate:inrOf(from)/inrOf(code);
+    info.append(title,el('small',`1 ${from} = ${C[code].sym}${Number(rate.toPrecision(5))}`));
+    wrap.append(el('span',code,'code'),info);name.append(wrap);
+    const units=code==='INR'?[[1e7,'crore'],[1e5,'lakh'],[1e3,'thousand']]:[[1e12,'trillion'],[1e9,'billion'],[1e6,'million'],[1e3,'thousand']];
+    const short=el('td',undefined,'n');short.append(el('span',scaleTag(v,code,units)||fmt(v,code),'pill'));
+    const act=el('td',undefined,'n'),btn=el('button','Copy');btn.type='button';
+    btn.setAttribute('aria-label','Copy '+C[code].name+' amount');
+    btn.onclick=e=>{e.stopPropagation();copy(fmt(v,code));};
+    act.append(btn);
+    tr.append(name,el('td',fmt(v,code),'n amt'),short,act);
+    tr.onclick=()=>{$('to').value=code;manual=null;render();};
+    tr.onkeydown=e=>{if(e.key==='Enter'&&e.target===tr)tr.onclick();};
+    return tr;
+  }));
+  $('scaleNote').textContent='of the result, in '+to;
+  // Two systems side by side. The biggest unit that reaches 1 is highlighted; units below 1 are dimmed.
+  $('scale').replaceChildren(...[
+    ['Indian',[['Thousand',1e3,'1,000'],['Lakh',1e5,'1,00,000'],['Crore',1e7,'1,00,00,000']]],
+    ['International',[['Thousand',1e3,'1,000'],['Million',1e6,'1,000,000'],['Billion',1e9,'1,000,000,000'],['Trillion',1e12,'1,000,000,000,000']]]
+  ].map(([system,units])=>{
+    const col=el('div',undefined,'scale-col '+system.toLowerCase());
+    col.append(el('h3',system+' system'));
+    const best=units.filter(u=>s.result>=u[1]).pop();
+    for(const unit of units){
+      const [name,d,one]=unit,n=s.result/d;
+      const row=el('div',undefined,'tile'+(unit===best?' best':n<1?' small':''));
+      const label=el('div');label.append(el('strong',name),el('small','1 '+name.toLowerCase()+' = '+one));
+      row.append(label,el('b',n.toLocaleString('en-IN',n>=1?{maximumFractionDigits:2}:{maximumSignificantDigits:3})));
+      col.append(row);
+    }
+    return col;
+  }));
+}
+
+// Capital first letter, and the big units picked out so long amounts can be read at a glance.
+function setWords(id,text){
+  const t=text.charAt(0).toUpperCase()+text.slice(1);
+  $(id).replaceChildren(...t.split(/\b(trillion|billion|million|thousand|crore|lakh)\b/i).map((part,i)=>i%2?el('mark',part):part));
+}
+function scaleTag(x,code,units){
+  for(const [d,name] of units)if(x>=d)return C[code].sym+(x/d).toLocaleString('en-IN',{maximumFractionDigits:2})+' '+name;
+  return '';
+}
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1600);}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);toast('Copied');}
+  catch{toast('Copy is blocked here: select the text instead');}
+}
+
+function renderHistory(){
+  if(!hist.length){const tr=el('tr');tr.append(el('td','Nothing saved yet','muted'));$('history').replaceChildren(tr);return;}
+  $('history').replaceChildren(...hist.map((h,i)=>{
+    const tr=el('tr',undefined,'pick');tr.tabIndex=0;
+    const del=el('button','Delete');del.type='button';
+    del.onclick=e=>{e.stopPropagation();hist.splice(i,1);keep('csc2_history',hist);renderHistory();};
+    const last=el('td',undefined,'n');last.append(del);
+    tr.append(el('td',h.date),el('td',`${fmt(h.amount,h.from)} → ${fmt(h.result,h.to)}`),el('td',`rate ${Number(h.rate.toPrecision(6))}${h.markup?`, markup ${h.markup}%`:''}`,'muted'),last);
+    tr.onclick=()=>{$('from').value=h.from;$('to').value=h.to;$('amount').value=String(h.amount);$('markup').value=h.markup;manual=h.rate;$('rate').value=h.rate;render();toast('Restored');};
+    tr.onkeydown=e=>{if(e.key==='Enter'&&e.target===tr)tr.onclick();};
+    return tr;
+  }));
+}
+
+function save(){
+  const s=current();if(s.error)return;
+  hist.unshift({date:new Date().toLocaleDateString('en-IN'),from:s.from,to:s.to,amount:s.amount,rate:s.rate,markup:s.markup,result:s.result});
+  hist=hist.slice(0,50);keep('csc2_history',hist);renderHistory();toast('Saved');
+}
+
+async function updateRates(quiet){
+  try{
+    const data=await (await fetch('https://open.er-api.com/v6/latest/INR')).json();
+    if(data.result!=='success')throw new Error('bad reply');
+    const inr={};
+    for(const code of Object.keys(C))if(data.rates[code]>0)inr[code]=1/data.rates[code];
+    cached={at:Date.now(),inr};keep('csc2_rates',cached);
+    if(!quiet){manual=null;toast('Rates updated');}
+    render();
+  }catch{if(!quiet)toast('Could not get rates. Using saved or sample rates.');}
+}
+
+$('amount').oninput=$('markup').oninput=render;
+$('rate').oninput=()=>{manual=$('rate').value===''?null:Number($('rate').value);if(manual!==null)render();};
+$('rate').onblur=render;
+$('from').onchange=$('to').onchange=()=>{manual=null;render();};
+$('swap').onclick=()=>{[$('from').value,$('to').value]=[$('to').value,$('from').value];if(manual)manual=1/manual,$('rate').value=Number(manual.toPrecision(6));render();};
+$('presets').onclick=e=>{const v=e.target.dataset.v;if(v){$('amount').value=e.target.textContent.replace(/\s/g,'');render();}};
+$('live').onclick=()=>updateRates(false);
+$('save').onclick=save;
+$('copy').onclick=()=>{const s=current();if(!s.error)copy(`${fmt(s.amount,s.from)} = ${fmt(s.result,s.to)} (${chequeWords(s.result,s.to)})`);};
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy($(b.dataset.copy).textContent));
+$('clear').onclick=()=>{if(confirm('Delete all saved history?')){hist=[];keep('csc2_history',hist);renderHistory();}};
+$('csv').onclick=()=>{
+  if(!hist.length)return toast('Nothing to export');
+  const rows=[['Date','From','Amount','To','Rate','Markup %','Result'],...hist.map(h=>[h.date,h.from,h.amount,h.to,h.rate,h.markup,h.result.toFixed(2)])];
+  const a=el('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n')],{type:'text/csv'}));
+  a.download='conversions.csv';a.click();URL.revokeObjectURL(a.href);
+};
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  const k=e.key.toLowerCase();
+  if(k==='c')$('copy').click();else if(k==='s')save();else if(k==='x')$('swap').click();
+});
+const setTheme=m=>{document.documentElement.dataset.mode=m;$('theme').textContent=m==='dark'?'☀️ Light':'🌙 Dark';};
+setTheme(load('csc2_mode',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('theme').onclick=()=>{const m=document.documentElement.dataset.mode==='dark'?'light':'dark';setTheme(m);keep('csc2_mode',m);};
+
+renderHistory();render();
+if(!cached||Date.now()-cached.at>12*3600e3)updateRates(true);
+</script>
+</body>
+</html>
